@@ -1,0 +1,7 @@
+act
+btop
+dive
+gitleaks
+lychee
+pre-commit
+typos-cli

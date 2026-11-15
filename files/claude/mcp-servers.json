@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "tokensave": {
+      "command": "/home/barriella/.local/bin/tokensave",
+      "args": [
+        "serve"
+      ]
+    },
+    "context7": {
+      "type": "http",
+      "url": "https://mcp.context7.com/mcp"
+    }
+  }
+}

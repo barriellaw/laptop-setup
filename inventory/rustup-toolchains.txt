@@ -1,0 +1,6 @@
+stable-x86_64-unknown-linux-gnu
+nightly-x86_64-unknown-linux-gnu
+1.56.0-x86_64-unknown-linux-gnu
+1.65-x86_64-unknown-linux-gnu
+1.91.1-x86_64-unknown-linux-gnu
+1.98.1-x86_64-unknown-linux-gnu (active, default)

@@ -1,0 +1,26 @@
+[General]
+ConfigVersion=1
+
+[MainWindow]
+0x0 screen: Height=1822
+0x0 screen: Width=1676
+0x0 screen: XPosition=1752
+0x0 screen: YPosition=116
+1920x1080 screen: Height=968
+1920x1080 screen: Width=1676
+1920x1080 screen: XPosition=150
+1920x1080 screen: YPosition=28
+3840x2160 screen: Height=1822
+3840x2160 screen: Width=1676
+3840x2160 screen: XPosition=1752
+3840x2160 screen: YPosition=116
+:0.0=:0.0
+HDMI-1=HDMI-1
+State=AAAA/wAAAAD9AAAAAQAAAAAAAAAAAAAAAPwCAAAAAvsAAAAiAFEAdQBpAGMAawBDAG8AbQBtAGEAbgBkAHMARABvAGMAawAAAAAA/////wAAAT0A////+wAAABwAUwBTAEgATQBhAG4AYQBnAGUAcgBEAG8AYwBrAAAAAAD/////AAAA+QD///8AAAaMAAAG/gAAAAQAAAAEAAAACAAAAAj8AAAAAQAAAAIAAAACAAAAFgBtAGEAaQBuAFQAbwBvAGwAQgBhAHIBAAAAAP////8AAAAAAAAAAAAAABwAcwBlAHMAcwBpAG8AbgBUAG8AbwBsAGIAYQByAQAAAML/////AAAAAAAAAAA=
+ToolBarsMovable=Disabled
+
+[MainWindow][Toolbar sessionToolbar]
+ToolButtonStyle=IconOnly
+
+[UiSettings]
+ColorScheme=

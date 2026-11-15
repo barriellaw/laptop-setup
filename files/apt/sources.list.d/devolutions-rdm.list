@@ -1,0 +1,9 @@
+# Source: Devolutions
+# Site: https://devolutions.net
+# Repository: Devolutions / rdm-public
+# Description: A certifiably-awesome public package repository curated by Devolutions, hosted by Cloudsmith.
+
+
+deb [signed-by=/usr/share/keyrings/devolutions-rdm-archive-keyring.gpg] https://dl.cloudsmith.io/public/devolutions/rdm/deb/ubuntu noble main
+
+deb-src [signed-by=/usr/share/keyrings/devolutions-rdm-archive-keyring.gpg] https://dl.cloudsmith.io/public/devolutions/rdm/deb/ubuntu noble main

@@ -1,0 +1,9 @@
+#!/bin/sh
+# cargo `linker` for the native target: cc driving mold. A wrapper rather than a
+# `rustflags` entry because ship-gate.sh and CI export RUSTFLAGS, and an env RUSTFLAGS
+# REPLACES every rustflags list in cargo config — the linker would silently vanish.
+# Falls back to plain cc where mold is absent. Referenced from ~/.cargo/config.toml.
+if command -v mold >/dev/null 2>&1; then
+  exec cc -fuse-ld=mold "$@"
+fi
+exec cc "$@"

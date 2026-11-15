@@ -1,0 +1,27 @@
+affectionate_napier	hashicorp/terraform-mcp-server:0.4.0	
+klosetly-sqlx-lsmg	pgvector/pgvector:pg17	127.0.0.1:55491->5432/tcp
+deploy-web-flags-1	klosetly-web:sha-5dd42936	0.0.0.0:8089->8088/tcp, [::]:8089->8088/tcp
+deploy-web-1	klosetly-web:sha-5dd42936	0.0.0.0:8088->8088/tcp, [::]:8088->8088/tcp
+deploy-minio-init-1	minio/mc:latest	
+deploy-studio-db-1	ac08538c6f8b	127.0.0.1:5437->5432/tcp
+deploy-comms-db-1	ac08538c6f8b	127.0.0.1:5436->5432/tcp
+deploy-content-db-1	ac08538c6f8b	127.0.0.1:5433->5432/tcp
+deploy-profile-db-1	ac08538c6f8b	127.0.0.1:5438->5432/tcp
+deploy-minio-1	minio/minio:latest	127.0.0.1:9000-9001->9000-9001/tcp
+deploy-catalog-1	klosetly-catalog:sha-5dd42936	8090/tcp
+deploy-identity-db-1	ac08538c6f8b	127.0.0.1:5432->5432/tcp
+deploy-catalog-db-1	ac08538c6f8b	127.0.0.1:5435->5432/tcp
+deploy-billing-db-1	ac08538c6f8b	127.0.0.1:5434->5432/tcp
+buildx_buildkit_builder-ce27426a-9ce9-4897-a39d-9af6a8e985be0	28a898719c18	
+klosetly-orch-pg	cf134a767f47	127.0.0.1:55434->5432/tcp
+deploy-renderer-1	ghcr.io/browserless/chromium:latest	
+deploy-mailpit-1	axllent/mailpit:latest	1025/tcp, 1110/tcp, 127.0.0.1:8025->8025/tcp
+alias-mon-frontend-1	alias-mon-frontend	127.0.0.1:8090->80/tcp
+alias-mon-worker-1	alias-mon-worker	8000/tcp
+alias-mon-backend-1	alias-mon-backend	127.0.0.1:8000->8000/tcp
+tasktrove	ghcr.io/dohsimpson/tasktrove	0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp
+alias-mon-postgres-1	postgres:16-alpine	5432/tcp
+alias-mon-redis-1	redis:7-alpine	6379/tcp
+stirling-pdf	docker.stirlingpdf.com/stirlingtools/stirling-pdf:latest-fat	127.0.0.1:8080->8080/tcp
+hbbs	rustdesk/rustdesk-server:latest	
+hbbr	rustdesk/rustdesk-server:latest	

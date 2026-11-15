@@ -1,0 +1,59 @@
+diff --git a/examples/claude-code-settings.json b/examples/claude-code-settings.json
+index 98ef3d5..5988eb5 100644
+--- a/examples/claude-code-settings.json
++++ b/examples/claude-code-settings.json
+@@ -5,7 +5,7 @@
+         "hooks": [
+           {
+             "type": "command",
+-            "command": "/Users/YOUR_USERNAME/projects/claude-code-prompt-optimizer/src/hooks/optimize-prompt.sh"
++            "command": "/mnt/data/Documents/claude-code-prompt-optimizer/src/hooks/optimize-prompt.sh"
+           }
+         ]
+       }
+diff --git a/hooks/hooks.json b/hooks/hooks.json
+index a685937..4e49d5b 100644
+--- a/hooks/hooks.json
++++ b/hooks/hooks.json
+@@ -6,7 +6,7 @@
+           {
+             "type": "command",
+             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/src/hooks/optimize-prompt.sh\"",
+-            "timeout": 120
++            "timeout": 12000
+           }
+         ]
+       }
+diff --git a/scripts/install.js b/scripts/install.js
+index 9c8c36c..43a5c11 100644
+--- a/scripts/install.js
++++ b/scripts/install.js
+@@ -240,7 +240,7 @@ function verify() {
+       cwd: PROJECT_ROOT,
+       encoding: 'utf8',
+       input: testInput,
+-      timeout: 15000,
++      timeout: 150000,
+       stdio: ['pipe', 'pipe', 'pipe'],
+     });
+     const parsed = JSON.parse(result.trim());
+diff --git a/src/hooks/optimizer.config.json b/src/hooks/optimizer.config.json
+index d084a3a..d8f04e0 100644
+--- a/src/hooks/optimizer.config.json
++++ b/src/hooks/optimizer.config.json
+@@ -3,12 +3,12 @@
+   "model": "claude-opus-5",
+   "effort": "low",
+   "maxPromptChars": 12000,
+-  "fallbackTimeoutMs": 30000,
+-  "defaultPolicy": { "budgetMs": 45000, "fallback": "claude-sonnet-5" },
++  "fallbackTimeoutMs": 30000000,
++  "defaultPolicy": { "budgetMs": 4500000, "fallback": "claude-sonnet-5" },
+   "modelPolicy": {
+     "claude-fable-5":    { "budgetMs": 75000, "fallback": "claude-sonnet-5" },
+     "claude-mythos-5":   { "budgetMs": 75000, "fallback": "claude-sonnet-5" },
+-    "claude-opus-5":     { "budgetMs": 60000, "fallback": "claude-sonnet-5" },
++    "claude-opus-5":     { "budgetMs": 6000000, "fallback": "claude-sonnet-5" },
+     "claude-opus-4-8":   { "budgetMs": 60000, "fallback": "claude-sonnet-5" },
+     "claude-opus-4-7":   { "budgetMs": 60000, "fallback": "claude-sonnet-5" },
+     "claude-opus-4-6":   { "budgetMs": 60000, "fallback": "claude-sonnet-5" },

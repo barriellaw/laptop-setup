@@ -1,0 +1,30 @@
+[$Version]
+update_info=dolphin_detailsmodesettings.upd:rename-leading-padding,dolphin_detailsmodesettings.upd:move-content-display
+
+[ExtractDialog]
+1920x1080 screen: Height=712
+1920x1080 screen: Width=1280
+3840x2160 screen: Height=1062
+3840x2160 screen: Width=2323
+DirHistory[$e]=/mnt/data/Music/Shabbath Music/,/mnt/data/Documents/Klosetly/docs/design/ux-pilot/
+
+[General]
+Version=202
+ViewPropsTimestamp=2026,3,6,14,26,8.23
+
+[KFileDialog Settings]
+Places Icons Auto-resize=false
+Places Icons Static Size=22
+Recent Files[$e]=file:$HOME
+Recent URLs[$e]=file:///mnt/data/Documents/Klosetly/docs/design/ux-pilot/,file:///mnt/data/Music/Shabbath Music/
+detailViewIconSize=16
+
+[KPropertiesDialog]
+1920x1080 screen: Height=501
+1920x1080 screen: Width=507
+3840x2160 screen: Height=534
+3840x2160 screen: Width=546
+
+[MainWindow]
+MenuBar=Disabled
+ToolBarsMovable=Disabled

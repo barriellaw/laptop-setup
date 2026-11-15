@@ -1,0 +1,12 @@
+# targets
+wasm32-unknown-unknown
+x86_64-unknown-linux-gnu
+# components
+cargo-x86_64-unknown-linux-gnu
+clippy-x86_64-unknown-linux-gnu
+llvm-tools-x86_64-unknown-linux-gnu
+rust-analyzer-x86_64-unknown-linux-gnu
+rust-src
+rust-std-wasm32-unknown-unknown
+rust-std-x86_64-unknown-linux-gnu
+rustc-x86_64-unknown-linux-gnu

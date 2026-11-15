@@ -1,0 +1,6 @@
+# sccache: shared compile cache for every cargo invocation (~/.cargo/config.toml sets
+# build.rustc-wrapper). Laptop version: local cache, 20 GB (desktop uses 200 GB on /mnt/data).
+# Replace /home/barriella if the laptop username differs.
+[cache.disk]
+dir = "/home/barriella/.cache/sccache"
+size = 21474836480

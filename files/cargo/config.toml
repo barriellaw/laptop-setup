@@ -1,0 +1,22 @@
+# Machine-level cargo config for this dev box (not in any repo). ADR 0027, 2026-09-04.
+#
+# rustc-wrapper: sccache 0.17 (~/.local/bin/sccache, user-space) behind a one-line wrapper
+# that UNSETS CARGO_TARGET_DIR before exec — sccache hashes every CARGO_* variable in
+# rustc's environment, and each lane on this box exports a different target dir, so without
+# the strip two identical builds in two target dirs got 0 cross-dir hits (measured). Adding
+# or removing a rustc-wrapper does NOT invalidate cargo fingerprints (measured: 0 recompiles),
+# so this line is safe to add while lanes are warm.
+#
+# Workspace crates are compiled incrementally and pass through uncached (correct); the
+# ~660 dependency crates are what the cache shares across every lane's target dir.
+# Cache: ~/.cache/sccache, size in ~/.config/sccache/config.
+[build]
+rustc-wrapper = "/home/barriella/.local/bin/sccache-wrap"
+
+# mold is deliberately NOT enabled here. ~/.local/bin/cc-mold (a wrapper so an exported
+# RUSTFLAGS cannot replace it) works, but measured 2026-09-04 it bought nothing on this
+# workload: cold build 637 s vs 657 s bfd, incremental rebuild 10 s under both — while
+# changing the linker invalidates fingerprints for 551 of ~800 units (a near-full rebuild in
+# every lane's target dir). Enable at a quiet moment only if a cleaner measurement disagrees:
+#   [target.x86_64-unknown-linux-gnu]
+#   linker = "/home/barriella/.local/bin/cc-mold"        # never for wasm32

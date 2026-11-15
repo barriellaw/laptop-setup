@@ -1,0 +1,184 @@
+[$Version]
+update_info=filepicker.upd:filepicker-remove-old-previews-entry,fonts_global.upd:Fonts_Global,fonts_global_toolbar.upd:Fonts_Global_Toolbar,icons_remove_effects.upd:IconsRemoveEffects,kwin.upd:animation-speed,style_widgetstyle_default_breeze.upd:StyleWidgetStyleDefaultBreeze
+
+[ColorEffects:Disabled]
+ChangeSelectionColor=
+Color=56,56,56
+ColorAmount=0
+ColorEffect=0
+ContrastAmount=0.65
+ContrastEffect=1
+Enable=
+IntensityAmount=0.1
+IntensityEffect=2
+
+[ColorEffects:Inactive]
+ChangeSelectionColor=true
+Color=112,111,110
+ColorAmount=0.025
+ColorEffect=2
+ContrastAmount=0.1
+ContrastEffect=2
+Enable=false
+IntensityAmount=0
+IntensityEffect=0
+
+[Colors:Button]
+BackgroundAlternate=30,87,116
+BackgroundNormal=41,44,48
+DecorationFocus=255,170,50
+DecorationHover=255,170,50
+ForegroundActive=61,174,233
+ForegroundInactive=161,169,177
+ForegroundLink=29,153,243
+ForegroundNegative=218,68,83
+ForegroundNeutral=246,116,0
+ForegroundNormal=252,252,252
+ForegroundPositive=39,174,96
+ForegroundVisited=155,89,182
+
+[Colors:Complementary]
+BackgroundAlternate=30,87,116
+BackgroundNormal=32,35,38
+DecorationFocus=255,170,50
+DecorationHover=255,170,50
+ForegroundActive=61,174,233
+ForegroundInactive=161,169,177
+ForegroundLink=29,153,243
+ForegroundNegative=218,68,83
+ForegroundNeutral=246,116,0
+ForegroundNormal=252,252,252
+ForegroundPositive=39,174,96
+ForegroundVisited=155,89,182
+
+[Colors:Header]
+BackgroundAlternate=32,35,38
+BackgroundNormal=41,44,48
+DecorationFocus=255,170,50
+DecorationHover=255,170,50
+ForegroundActive=61,174,233
+ForegroundInactive=161,169,177
+ForegroundLink=29,153,243
+ForegroundNegative=218,68,83
+ForegroundNeutral=246,116,0
+ForegroundNormal=252,252,252
+ForegroundPositive=39,174,96
+ForegroundVisited=155,89,182
+
+[Colors:Header][Inactive]
+BackgroundAlternate=41,44,48
+BackgroundNormal=32,35,38
+DecorationFocus=255,170,50
+DecorationHover=255,170,50
+ForegroundActive=61,174,233
+ForegroundInactive=161,169,177
+ForegroundLink=29,153,243
+ForegroundNegative=218,68,83
+ForegroundNeutral=246,116,0
+ForegroundNormal=252,252,252
+ForegroundPositive=39,174,96
+ForegroundVisited=155,89,182
+
+[Colors:Selection]
+BackgroundAlternate=200,130,30
+BackgroundNormal=255,170,50
+DecorationFocus=255,170,50
+DecorationHover=255,170,50
+ForegroundActive=12,14,24
+ForegroundInactive=40,38,32
+ForegroundLink=30,80,200
+ForegroundNegative=120,20,30
+ForegroundNeutral=198,92,0
+ForegroundNormal=12,14,24
+ForegroundPositive=23,104,57
+ForegroundVisited=155,89,182
+
+[Colors:Tooltip]
+BackgroundAlternate=32,35,38
+BackgroundNormal=41,44,48
+DecorationFocus=255,170,50
+DecorationHover=255,170,50
+ForegroundActive=61,174,233
+ForegroundInactive=161,169,177
+ForegroundLink=29,153,243
+ForegroundNegative=218,68,83
+ForegroundNeutral=246,116,0
+ForegroundNormal=252,252,252
+ForegroundPositive=39,174,96
+ForegroundVisited=155,89,182
+
+[Colors:View]
+BackgroundAlternate=29,31,34
+BackgroundNormal=20,22,24
+DecorationFocus=255,170,50
+DecorationHover=255,170,50
+ForegroundActive=61,174,233
+ForegroundInactive=161,169,177
+ForegroundLink=29,153,243
+ForegroundNegative=218,68,83
+ForegroundNeutral=246,116,0
+ForegroundNormal=252,252,252
+ForegroundPositive=39,174,96
+ForegroundVisited=155,89,182
+
+[Colors:Window]
+BackgroundAlternate=41,44,48
+BackgroundNormal=32,35,38
+DecorationFocus=255,170,50
+DecorationHover=255,170,50
+ForegroundActive=61,174,233
+ForegroundInactive=161,169,177
+ForegroundLink=29,153,243
+ForegroundNegative=218,68,83
+ForegroundNeutral=246,116,0
+ForegroundNormal=252,252,252
+ForegroundPositive=39,174,96
+ForegroundVisited=155,89,182
+
+[DirSelect Dialog]
+DirSelectDialog Size=995,480
+History Items[$e]=file:///mnt/data/Downloads,file:///mnt/data/Videos,file:///mnt/data/Documents/Klosetly,file:///mnt/data/Documents/sl-alias-minter,file:///mnt/data/Documents/MediVault,file:///mnt/data/Documents/Email-Alias-Generator-Extension/build/chrome-mv3-prod,file:///mnt/data/Documents/Email-Alias-Generator-Extension,file:///mnt/data/Documents,file:///mnt/data/Documents/iOS-scripts,file:///mnt/data/Documents/ToDo,file:///mnt/data/Documents/alias-mon,file:///mnt/data/Documents/Klozetly,file:///media/barriella/data/Documents/Klozetly,file:$HOME,file:///mnt/shared,file:$HOME,file:$HOME,file:///mnt/shared/Documents/Klozetly,file:$HOME/Documents/headscale,file:$HOME/Documents,file:$HOME/Documents/Headscale,file:$HOME/Documents/wtwt,file:$HOME/Documents/ssh,file:$HOME/Documents/ssh,file:$HOME/Documents/vectorcloset,file:///mnt/shared/Documents/domainsearch,file:$HOME/Documents/wtwt,file:$HOME/Documents/wtwt,file:$HOME/Documents/wtwt,file:$HOME/Documents/wtwt
+
+[General]
+BrowserApplication=brave-browser.desktop
+ColorSchemeHash=a1a6c6e645dbfe428c2bcb49197db232bc9c083c
+XftAntialias=true
+XftHintStyle=hintslight
+XftSubPixel=rgb
+font=Noto Sans,12,-1,5,81,1,0,0,0,0,ExtraBold Italic
+
+[KDE]
+LookAndFeelPackage=org.kde.breezedark.desktop
+widgetStyle=Windows
+
+[KFileDialog Settings]
+Allow Expansion=false
+Automatically select filename extension=true
+Breadcrumb Navigation=false
+Decoration position=0
+LocationCombo Completionmode=5
+PathCombo Completionmode=5
+Preview Width=232
+Show Bookmarks=false
+Show Full Path=false
+Show Inline Previews=true
+Show Preview=true
+Show Speedbar=true
+Show hidden files=false
+Sort by=Name
+Sort directories first=true
+Sort hidden files last=false
+Sort reversed=false
+Speedbar Width=138
+View Style=Detail
+
+[KShortcutsDialog Settings]
+Dialog Size=600,480
+
+[WM]
+activeBackground=39,44,49
+activeBlend=252,252,252
+activeForeground=252,252,252
+inactiveBackground=32,36,40
+inactiveBlend=161,169,177
+inactiveForeground=161,169,177

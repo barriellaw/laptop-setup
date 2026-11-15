@@ -1,0 +1,9 @@
+#!/bin/sh
+# cargo `build.rustc-wrapper`. sccache hashes every CARGO_* variable in rustc's environment,
+# and this box exports a different CARGO_TARGET_DIR per lane — measured 2026-09-04: with the
+# variable set, two identical builds in two target dirs got 0 cross-dir hits; via --target-dir
+# (no env var) they hit. rustc never reads CARGO_TARGET_DIR, so dropping it here is safe and
+# makes the cache shared across every lane's target dir. Build scripts get their env from
+# cargo directly, not through this wrapper.
+unset CARGO_TARGET_DIR
+exec /home/barriella/.local/bin/sccache "$@"

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Full System Update
+Comment=Runs a full system update
+Exec=/home/barriella/system-upgrade.sh
+Icon=/home/barriella/Pictures/updater.png
+Terminal=true
+Categories=Utility;

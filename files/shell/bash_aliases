@@ -1,0 +1,370 @@
+# Package management
+# ── Full system update ────────────────────────────────────────────────────────
+# `update` refreshes EVERY source this machine installs software from, not just
+# apt: snap, firmware, Homebrew, pipx, uv, npm (nvm), VS Code extensions,
+# Claude Code and the Rust toolchains. Steps are independent — one failure never
+# stops the rest — and the run ends with a pass/fail table, a reboot check and a
+# list of any Docker containers that did not come back.
+#
+#   update              everything (firmware is reported, not flashed)
+#   update --apt        apt only — the old behaviour of this alias
+#   update --firmware   also FLASH pending firmware
+#   update --clean      also apt autoremove + autoclean afterwards
+#   update --help       this list
+#
+# Three things are deliberately NOT updated here, each because it breaks
+# something quietly:
+#   * ~/.cargo/bin binaries (no `cargo install-update -a`). The wasm-bindgen CLI
+#     must match the wasm-bindgen version in Klosetly's Cargo.lock, and
+#     cargo-leptos and sqlx are coupled the same way — upgrading them reds the
+#     hydrate build while the toolchain still looks healthy.
+#   * ~/.runner-cargo (the CI runner's own Rust home). Each CI job bootstraps it
+#     itself. `rustup` on PATH IS that copy, so the rustup step below calls
+#     ~/.cargo/bin/rustup by full path on purpose.
+#   * global pip3 — Homebrew's Python is externally managed and refuses it.
+#
+# Note for anyone editing this: do not call `cat`, `rm`, `cp`, `mv`, `df`,
+# `free`, `top`, `mkdir` or `now` inside these functions. Aliases are expanded
+# when a function is *parsed*, so `reload` would bake `bat`/`rm -i` into the body.
+
+_u_run() {                 # _u_run "label" 'shell command' ["extra ok exit codes"]
+  local label="$1" cmd="$2" okrc="${3:-}" rc=0
+  printf '\n\033[1;36m── %s ──\033[0m\n' "$label"
+  eval "$cmd" || rc=$?
+  if [ "$rc" -eq 0 ] || [[ " $okrc " == *" $rc "* ]]; then
+    _u_results+=("ok|$label")
+  else
+    _u_results+=("FAILED (rc=$rc)|$label")
+    printf '\033[1;31m   ↑ %s failed (rc=%s) — continuing\033[0m\n' "$label" "$rc"
+  fi
+}
+
+_u_skip() {                # _u_skip "label" "reason"
+  printf '\n\033[2m── %s — skipped: %s\033[0m\n' "$1" "$2"
+  _u_results+=("skipped|$1 ($2)")
+}
+
+unalias update 2>/dev/null
+update() {
+  local firmware=0 clean=0 aptonly=0 arg dockerup=0
+  for arg in "$@"; do
+    case "$arg" in
+      --firmware) firmware=1 ;;
+      --clean)    clean=1 ;;
+      --apt)      aptonly=1 ;;
+      -h|--help)
+        printf 'update [--apt] [--firmware] [--clean]\n'
+        printf '  (no flags)  apt, snap, firmware check, brew, pipx, uv, npm,\n'
+        printf '              VS Code extensions, Claude Code, rustup\n'
+        printf '  --apt       apt only (sudo apt update && sudo apt full-upgrade -y)\n'
+        printf '  --firmware  also FLASH pending firmware (default: report only)\n'
+        printf '  --clean     also apt autoremove + autoclean afterwards\n'
+        return 0 ;;
+      *) printf 'update: unknown option %s (try: update --help)\n' "$arg" >&2; return 2 ;;
+    esac
+  done
+
+  local _u_results=() started before_c after_c rc
+  started=$(date +%s)
+  printf '\033[1m▶ full update — %s\033[0m\n' "$(date '+%F %T')"
+
+  before_c=""
+  command -v docker >/dev/null 2>&1 && before_c=$(docker ps --format '{{.Names}}' 2>/dev/null | sort)
+
+  sudo -v || { printf '\033[1;31mupdate: sudo refused — nothing done.\033[0m\n' >&2; return 1; }
+
+  # ---- apt (sudo) ------------------------------------------------------------
+  if command -v apt >/dev/null 2>&1; then
+    _u_run "apt — refresh package lists" "sudo apt update"
+
+    # A docker-ce upgrade restarts docker.service and stops EVERY container.
+    # klosetly-orch-pg has no restart policy, so it stays down and any running
+    # gate fails dozens of DB tests at a 30 s PoolTimedOut. Ask first.
+    local builds reply ccount
+    dockerup=$(apt list --upgradable 2>/dev/null | grep -cE '^(docker-ce|docker-ce-cli|containerd)')
+    builds=$(pgrep -cx 'cargo|rustc|cargo-nextest' 2>/dev/null); builds=${builds:-0}
+    ccount=$(printf '%s' "$before_c" | grep -c . 2>/dev/null); ccount=${ccount:-0}
+    if [ "${dockerup:-0}" -gt 0 ] && [ "$ccount" -gt 0 ]; then
+      printf '\n\033[1;33m⚠ docker is in this upgrade. It restarts docker.service and stops all %s running containers.\033[0m\n' "$ccount"
+      printf '\033[1;33m  klosetly-orch-pg has no restart policy and will stay down.\033[0m\n'
+      [ "$builds" -gt 0 ] && printf '\033[1;33m⚠ %s cargo/rustc process(es) running — a build or gate may be in progress.\033[0m\n' "$builds"
+      printf '  Continue? [y/N] '
+      read -r reply
+      case "$reply" in
+        [yY]*) ;;
+        *) printf 'update: stopped before the upgrade. Package lists were refreshed.\n'; return 1 ;;
+      esac
+    fi
+
+    _u_run "apt — full-upgrade" "sudo apt full-upgrade -y"
+  else
+    _u_skip "apt" "not installed"
+  fi
+
+  if [ "$aptonly" -eq 1 ]; then
+    printf '\n\033[1m▶ --apt: stopping here.\033[0m\n'
+    _u_summary "$started" "$before_c" "${dockerup:-0}"
+    return 0
+  fi
+
+  # ---- snap (sudo) -----------------------------------------------------------
+  if command -v snap >/dev/null 2>&1; then
+    _u_run "snap — refresh" "sudo snap refresh"
+  else
+    _u_skip "snap" "not installed"
+  fi
+
+  # ---- flatpak (sudo; not installed today, guarded for later) ----------------
+  if command -v flatpak >/dev/null 2>&1; then
+    _u_run "flatpak — update" "sudo flatpak update -y && flatpak update -y --user"
+  else
+    _u_skip "flatpak" "not installed"
+  fi
+
+  # ---- firmware (sudo) — report only unless --firmware ----------------------
+  # fwupdmgr exits 2 for "nothing to do", which is not a failure.
+  if command -v fwupdmgr >/dev/null 2>&1; then
+    _u_run "firmware — refresh metadata" "sudo fwupdmgr refresh --force" "2"
+    _u_run "firmware — pending updates" "fwupdmgr get-updates" "2"
+    if [ "$firmware" -eq 1 ]; then
+      sudo -v
+      _u_run "firmware — FLASH" "sudo fwupdmgr update -y" "2"
+    else
+      printf '\033[2m   (report only — run `update --firmware` to flash)\033[0m\n'
+    fi
+  else
+    _u_skip "firmware" "fwupdmgr not installed"
+  fi
+
+  # ---- user-level managers (no sudo; brew refuses to run as root) ------------
+  if command -v brew >/dev/null 2>&1; then
+    _u_run "Homebrew — update + upgrade" "brew update && brew upgrade"
+  else
+    _u_skip "Homebrew" "not installed"
+  fi
+
+  if command -v pipx >/dev/null 2>&1; then
+    _u_run "pipx — upgrade-all" "pipx upgrade-all"
+  else
+    _u_skip "pipx" "not installed"
+  fi
+
+  if command -v uv >/dev/null 2>&1; then
+    _u_run "uv — self update" "uv self update"
+    _u_run "uv — tool upgrade --all" "uv tool upgrade --all"
+  else
+    _u_skip "uv" "not installed"
+  fi
+
+  if command -v npm >/dev/null 2>&1; then
+    _u_run "npm — global packages" "npm update -g"
+  else
+    _u_skip "npm" "not installed"
+  fi
+
+  # pnpm's global bin dir has never been set up (`pnpm setup`), so it owns no
+  # global packages. Only run it once it does.
+  if command -v pnpm >/dev/null 2>&1 && pnpm ls -g --depth=0 >/dev/null 2>&1; then
+    _u_run "pnpm — global packages" "pnpm update -g"
+  else
+    _u_skip "pnpm" "no global store configured"
+  fi
+
+  # `gh extension upgrade --all` errors when nothing is installed.
+  if command -v gh >/dev/null 2>&1 && [ -n "$(gh extension list 2>/dev/null)" ]; then
+    _u_run "gh — extensions" "gh extension upgrade --all"
+  else
+    _u_skip "gh extensions" "none installed"
+  fi
+
+  if command -v code >/dev/null 2>&1; then
+    _u_run "VS Code — extensions" "code --update-extensions"
+  else
+    _u_skip "VS Code extensions" "code not installed"
+  fi
+
+  if command -v claude >/dev/null 2>&1; then
+    _u_run "Claude Code — self update" "claude update"
+  else
+    _u_skip "Claude Code" "not installed"
+  fi
+
+  # Rust: the active toolchain is pinned by VERSION (1.98.1), so `rustup update`
+  # moves only the stable/nightly channels and rustup itself — it cannot change
+  # the compiler Klosetly builds with. Full path on purpose: see the header.
+  if [ -x "$HOME/.cargo/bin/rustup" ]; then
+    _u_run "Rust — rustup self update"   "\"\$HOME/.cargo/bin/rustup\" self update"
+    _u_run "Rust — toolchain channels"    "\"\$HOME/.cargo/bin/rustup\" update"
+  else
+    _u_skip "Rust" "~/.cargo/bin/rustup not present"
+  fi
+
+  # ---- optional cleanup ------------------------------------------------------
+  if [ "$clean" -eq 1 ]; then
+    sudo -v
+    _u_run "apt — autoremove + autoclean" "sudo apt autoremove -y && sudo apt autoclean"
+  fi
+
+  _u_summary "$started" "$before_c" "${dockerup:-0}"
+}
+
+_u_summary() {
+  local started="$1" before_c="$2" docker_upgraded="${3:-0}"
+  local line elapsed after_c gone left
+  elapsed=$(( $(date +%s) - started ))
+
+  printf '\n\033[1m══════════ update summary — %sm %ss ══════════\033[0m\n' \
+    "$(( elapsed / 60 ))" "$(( elapsed % 60 ))"
+  for line in "${_u_results[@]}"; do
+    case "$line" in
+      ok\|*)      printf '  \033[32m  ok    \033[0m %s\n' "${line#*|}" ;;
+      skipped\|*) printf '  \033[2m  --    %s\033[0m\n'    "${line#*|}" ;;
+      *)          printf '  \033[1;31m%s\033[0m %s\n' "${line%%|*}" "${line#*|}" ;;
+    esac
+  done
+
+  # Containers that did not come back. Only meaningful when docker itself was
+  # upgraded — docker.service restarting is what stops them all. Without this
+  # guard, any unrelated container that merely finished during a 20-minute run
+  # (act jobs, test containers with random names) would be reported as a
+  # casualty and the user told to restart a peer's completed work.
+  if [ "$docker_upgraded" -gt 0 ] && [ -n "$before_c" ] && command -v docker >/dev/null 2>&1; then
+    after_c=$(docker ps --format '{{.Names}}' 2>/dev/null | sort)
+    gone=$(comm -23 <(printf '%s\n' "$before_c") <(printf '%s\n' "$after_c") | grep -v '^$')
+    if [ -n "$gone" ]; then
+      printf '\n\033[1;31m⚠ containers that did NOT come back:\033[0m\n'
+      printf '    %s\n' $gone
+      printf '    restart them, e.g.  docker start %s\n' "$(printf '%s' "$gone" | tr '\n' ' ')"
+    fi
+  fi
+
+  # Leftovers. "deferred due to phasing" is normal and not a failure.
+  if command -v apt >/dev/null 2>&1; then
+    left=$(apt list --upgradable 2>/dev/null | grep -c '/' )
+    [ "${left:-0}" -gt 0 ] && printf '\n  %s package(s) still upgradable (phasing is normal) — see: listupgradable\n' "$left"
+  fi
+
+  if [ -f /var/run/reboot-required ]; then
+    printf '\n\033[1;33m⚠ REBOOT REQUIRED\033[0m'
+    [ -f /var/run/reboot-required.pkgs ] && printf ' for: %s' "$(tr '\n' ' ' < /var/run/reboot-required.pkgs)"
+    printf '\n'
+  fi
+  printf '\n'
+}
+alias fix='sudo apt update && sudo apt full-upgrade -y --fix-missing --fix-broken'      # upgrade while repairing missing/broken dependencies
+alias cleanup='sudo apt autoremove -y && sudo apt autoclean'                       # remove unused packages and clear the apt cache
+alias listupgradable='apt list --upgradable'                                       # show which installed packages have updates available
+alias install='sudo apt install -y $1'
+alias uninstall='sudo apt uninstall $!'
+
+# Listing
+alias ll='ls -lah'   # long listing: permissions, owner, human-readable sizes, incl. hidden files
+alias la='ls -A'     # list all entries except . and ..
+alias l='ls -CF'     # compact columns with type indicators (/ for dirs, * for executables)
+
+# Misc
+alias c='clear'              # clear the terminal screen
+alias cls='clear'            # clear the terminal screen (DOS-style name)
+alias weather='curl wttr.in' # print the local weather forecast
+
+# Navigation
+alias ..='cd ..'      # go up one directory
+alias ...='cd ../..'  # go up two directories
+alias ~='cd ~'        # go to home directory
+
+# Safety (add interactive prompts)
+alias cp='cp -i'  # prompt before overwriting an existing file
+alias mv='mv -i'  # prompt before overwriting on move/rename
+alias rm='rm -i'  # prompt before deleting each file
+
+# Git
+alias gs='git status'                          # show working tree status
+alias ga='git add'                             # stage changes
+alias gc='git commit -m'                       # commit with an inline message
+alias gp='git push'                            # push commits to the remote
+alias gl='git log --oneline --graph --decorate' # compact visual commit history
+
+# Disk and Memory
+alias df='df -hT'    # disk usage: human-readable sizes with filesystem type
+alias free='free -h' # memory usage in human-readable units
+
+# Network
+
+alias ports='ss -tulanp'         # list all listening TCP/UDP ports and their processes
+
+# Reload config (useful while editing)
+alias reload='source ~/.bashrc && source ~/.bash_aliases && echo "All aliases were reloaded succsefully"' # re-read shell config without reopening the terminal
+
+# Create directory and enter it
+mkcd () { mkdir -p -- "$1" && cd -P -- "$1"; }  # make a directory (incl. parents) and cd into it
+
+# Find files by name
+ff () { find . -type f -iname "*$1*"; }  # case-insensitive recursive search for files matching a name pattern
+
+# More navigation
+alias ....='cd ../../..'                  # go up three directories
+alias -- -='cd -'                         # jump back to the previous directory
+alias path='echo $PATH | tr ":" "\n"'     # print $PATH one entry per line
+alias now='date +"%Y-%m-%d %H:%M:%S"'     # current date and time
+alias mkdir='mkdir -pv'                   # always create parent dirs and report what was made
+
+# More git
+alias gd='git diff'                       # show unstaged changes
+alias gds='git diff --staged'             # show staged changes
+alias gco='git checkout'                  # switch branches / restore files
+alias gb='git branch'                     # list and manage branches
+alias gpl='git pull'                      # fetch and merge from the remote
+alias gaa='git add -A'                    # stage all changes (new, modified, deleted)
+
+# systemd (handy for your USB-mirror and NAS-backup timers)
+alias timers='systemctl --user list-timers --all'  # show scheduled --user timers and next run times
+alias jc='journalctl -xe'                          # recent system logs with extra explanations
+alias jcu='journalctl --user -u'                   # logs for a --user unit, e.g. jcu backup.service
+alias scu='systemctl --user'                       # --user systemctl shortcut, e.g. scu status backup.timer
+alias failed='systemctl --failed'                  # list system services that have failed
+
+# Docker (Stirling-PDF and friends)
+alias dps='docker ps'                     # list running containers
+alias dpsa='docker ps -a'                 # list all containers, including stopped
+alias dlog='docker logs -f'               # follow a container's logs, e.g. dlog stirling-pdf
+alias dexec='docker exec -it'             # open a shell in a container, e.g. dexec stirling-pdf bash
+alias dprune='docker system prune -f'     # reclaim space from unused containers/images/networks
+
+# Storage
+alias mounts='mount | column -t'                     # readable table of mounted filesystems
+alias duh='du -h --max-depth=1 | sort -h'            # size of each item in the current dir, sorted
+alias biggest='du -ahx . | sort -rh | head -20'      # 20 largest files/dirs under the current dir
+
+# Nice-to-have tools
+alias cat='bat --paging=never'   # syntax-highlighted cat (bat); no pager so it behaves like plain cat
+alias catp='bat'                 # bat with its pager, for reading long files with scrolling/search
+alias top='btop'                 # richer system monitor (needs: sudo apt install btop)
+alias please='sudo $(fc -ln -2 -2)'  # re-run the previous command with sudo (-2: skip "please" itself in history)
+
+# usual instructions
+alias h='history'
+alias wg='wget -c '
+alias exp='nautilus .'
+
+# headroom wrap claude
+alias wrap='headroom wrap claude'
+
+# SSH to networked devices
+alias sshtailscale='ssh barriella@tailscale'
+alias sshmynas='ssh barriella@mynas -p 42222'
+alias sshvaultwarden='ssh barriella@vaultwarden'
+
+# Easily access Klosetly codebase
+alias klosetly='cd "$HOME/projects/Klosetly" && pwd'
+
+# Activate private Python env
+alias activpy='source .venv/bin/activate'
+
+# Easily access Claude using the most used dir, print working directory and activate remote control for the session
+# A function (not an alias) so extra args pass through, e.g. `runclaude --continue`.
+# `command claude` skips any leftover `claude` alias; the unalias stops `reload` choking on the old runclaude alias.
+unalias runclaude 2>/dev/null
+runclaude() { (cd "$HOME/projects/Klosetly" && pwd && command claude --remote-control --channels plugin:telegram@claude-plugins-official "$@"); }
+
+alias reboot='sudo reboot now'
+alias restart='sudo reboot now'

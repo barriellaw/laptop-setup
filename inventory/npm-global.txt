@@ -1,0 +1,8 @@
+/home/barriella/.nvm/versions/node/v22.23.0/lib
+├── @openai/codex@0.169.0
+├── @shopify/cli@5.0.1
+├── ccusage@20.0.51
+├── corepack@0.36.0
+├── npm@12.2.2
+└── pnpm@12.18.0
+
